@@ -14,7 +14,7 @@ export function FxRateDisplay({
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 bg-gray-50 p-4 rounded-lg mb-6">
       <div>
-        <span className="text-sm text-gray-500">Real-time Rate</span>
+        <span className="text-sm text-gray-500">Real-time EUR/USD Rate</span>
         <div className="text-lg font-semibold text-gray-800 font-mono">
           {realTimeRate.toFixed(4)}
         </div>
@@ -29,7 +29,7 @@ export function FxRateDisplay({
       )}
 
       <div>
-        <span className="text-sm text-gray-500">Effective Rate</span>
+        <span className="text-sm text-gray-500">Effective EUR/USD Rate</span>
         <div className="text-lg font-bold text-indigo-600 font-mono">
           {effectiveRate.toFixed(4)}
         </div>
