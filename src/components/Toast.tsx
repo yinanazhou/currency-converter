@@ -7,17 +7,26 @@ interface Props {
 
 export function Toast({ message, onDismiss }: Props) {
   const [visible, setVisible] = useState(false);
+  const [prevMessage, setPrevMessage] = useState<string | null>(null);
+
+  // Adjust state during render instead of synchronously in useEffect
+  if (message !== prevMessage) {
+    setPrevMessage(message);
+    setVisible(!!message);
+  }
 
   useEffect(() => {
     if (message) {
-      setVisible(true);
+      let fadeTimer: ReturnType<typeof setTimeout>;
       const timer = setTimeout(() => {
         setVisible(false);
-        setTimeout(onDismiss, 300); // wait for fade-out
+        fadeTimer = setTimeout(onDismiss, 300);
       }, 1000);
-      return () => clearTimeout(timer);
+      return () => {
+        clearTimeout(timer);
+        clearTimeout(fadeTimer);
+      };
     }
-    setVisible(false);
   }, [message, onDismiss]);
 
   if (!message) return null;

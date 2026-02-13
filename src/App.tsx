@@ -20,7 +20,7 @@ function App() {
     setToastMessage("Override deactivated — real-time rate diverged by 2%+");
   }, []);
 
-  const dismissToast = () => setToastMessage(null);
+  const dismissToast = useCallback(() => setToastMessage(null), []);
 
   const { realTimeRate, overrideRate, effectiveRate, setOverrideRate } =
     useFxRate(1.1, handleOverrideDeactivated);
