@@ -12,6 +12,7 @@ export function OverrideControl({
   realTimeRate,
 }: Props) {
   const [inputValue, setInputValue] = useState("");
+  const isNegative = inputValue !== "" && parseFloat(inputValue) < 0;
 
   const handleSet = () => {
     const value = parseFloat(inputValue);
@@ -37,13 +38,14 @@ export function OverrideControl({
           onChange={(e) => setInputValue(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={realTimeRate.toFixed(4)}
-          className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          className={`flex-1 px-4 py-2 border rounded-lg focus:ring-2 focus:border-transparent ${isNegative ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-indigo-500"}`}
           step="0.0001"
           min="0"
         />
         <button
           onClick={handleSet}
-          className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors cursor-pointer"
+          disabled={isNegative || inputValue === ""}
+          className={`px-4 py-2 rounded-lg transition-colors ${isNegative || inputValue === "" ? "bg-indigo-300 text-white cursor-not-allowed" : "bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer"}`}
         >
           Set
         </button>
@@ -56,6 +58,9 @@ export function OverrideControl({
           </button>
         )}
       </div>
+      {isNegative && (
+        <p className="mt-1 text-sm text-red-600">Rate must be positive</p>
+      )}
       <p className="mt-2 text-xs text-gray-400">
         Override auto-deactivates if real-time rate diverges by 2%+
       </p>
