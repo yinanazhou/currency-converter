@@ -14,7 +14,7 @@ export function Toast({ message, onDismiss }: Props) {
       const timer = setTimeout(() => {
         setVisible(false);
         setTimeout(onDismiss, 300); // wait for fade-out
-      }, 4000);
+      }, 1000);
       return () => clearTimeout(timer);
     }
     setVisible(false);

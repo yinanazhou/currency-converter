@@ -14,9 +14,7 @@ export function useFxRate(
     onDeactivatedRef.current = onOverrideDeactivated;
   }, [onOverrideDeactivated]);
 
-  // rAF-based polling: update every 3 seconds
-  // Override auto-deactivates when real-time rate diverges by 2%+
-  // Both checks run atomically in a single setState to avoid cascading renders
+  // rAF-based polling: update real-time rate every 3 seconds
   useEffect(() => {
     let lastUpdate = performance.now();
     let rafId: number;
@@ -37,10 +35,7 @@ export function useFxRate(
               deactivated = true;
             }
           }
-          return {
-            realTimeRate: newRealTimeRate,
-            overrideRate: newOverrideRate,
-          };
+          return { realTimeRate: newRealTimeRate, overrideRate: newOverrideRate };
         });
         if (deactivated) {
           onDeactivatedRef.current?.();
@@ -58,7 +53,20 @@ export function useFxRate(
   const effectiveRate = overrideRate ?? realTimeRate;
 
   const handleSetOverride = useCallback((rate: number | null) => {
-    setRateState((prev) => ({ ...prev, overrideRate: rate }));
+    let rejected = false;
+    setRateState((prev) => {
+      if (rate !== null) {
+        const diff = Math.abs((prev.realTimeRate - rate) / rate);
+        if (diff >= 0.02) {
+          rejected = true;
+          return prev;
+        }
+      }
+      return { ...prev, overrideRate: rate };
+    });
+    if (rejected) {
+      onDeactivatedRef.current?.();
+    }
   }, []);
 
   return {
