@@ -5,6 +5,7 @@ import { CurrencyInput } from "./components/CurrencyInput";
 import { CurrencyOutput } from "./components/CurrencyOutput";
 import { FxRateDisplay } from "./components/FxRateDisplay";
 import { useFxRate } from "./hooks/useFxRate";
+import { CurrencyToggle } from "./components/CurrencyToggle";
 
 function App() {
   const [inputAmount, setInputAmount] = useState(0);
@@ -18,6 +19,11 @@ function App() {
     effectiveRate,
     mode,
   );
+
+  const handleToggle = () => {
+    setMode((prev) => (prev === "EUR" ? "USD" : "EUR"));
+    setInputAmount(Math.round(convertedAmount * 100) / 100);
+  };
 
   return (
     <div className="min-h-screen bg-linear-to-br from-blue-50 to-indigo-100 p-4 sm:p-8">
@@ -38,7 +44,7 @@ function App() {
             currency={mode}
             onChange={setInputAmount}
           />
-
+          <CurrencyToggle mode={mode} onToggle={handleToggle} />
           <CurrencyOutput
             amount={convertedAmount}
             currency={mode === "EUR" ? "USD" : "EUR"}
