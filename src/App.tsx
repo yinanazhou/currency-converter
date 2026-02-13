@@ -1,35 +1,42 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from "react";
+import type { Currency } from "./types";
+import { useCurrencyConversion } from "./hooks/useCurrencyConversion";
+import { CurrencyInput } from "./components/CurrencyInput";
+import { CurrencyOutput } from "./components/CurrencyOutput";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [inputAmount, setInputAmount] = useState(0);
+  const [mode, setMode] = useState<Currency>("EUR");
+
+  const isNegative = inputAmount < 0;
+  const convertedAmount = useCurrencyConversion(
+    isNegative ? 0 : inputAmount,
+    1.1, // TODO: use effective rate
+    mode,
+  );
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <div className="min-h-screen bg-linear-to-br from-blue-50 to-indigo-100 p-4 sm:p-8">
+      <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-6 sm:p-8">
+        <h1 className="text-3xl font-bold text-gray-800 mb-8">
+          EUR/USD Converter
+        </h1>
+
+        <div className="flex items-end gap-4 mb-4">
+          <CurrencyInput
+            amount={inputAmount}
+            currency={mode}
+            onChange={setInputAmount}
+          />
+
+          <CurrencyOutput
+            amount={convertedAmount}
+            currency={mode === "EUR" ? "USD" : "EUR"}
+          />
+        </div>
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    </div>
+  );
 }
 
-export default App
+export default App;
