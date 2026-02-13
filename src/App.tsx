@@ -3,15 +3,19 @@ import type { Currency } from "./types";
 import { useCurrencyConversion } from "./hooks/useCurrencyConversion";
 import { CurrencyInput } from "./components/CurrencyInput";
 import { CurrencyOutput } from "./components/CurrencyOutput";
+import { FxRateDisplay } from "./components/FxRateDisplay";
+import { useFxRate } from "./hooks/useFxRate";
 
 function App() {
   const [inputAmount, setInputAmount] = useState(0);
   const [mode, setMode] = useState<Currency>("EUR");
 
+  const { realTimeRate, overrideRate, effectiveRate } = useFxRate(1.1);
+
   const isNegative = inputAmount < 0;
   const convertedAmount = useCurrencyConversion(
     isNegative ? 0 : inputAmount,
-    1.1, // TODO: use effective rate
+    effectiveRate,
     mode,
   );
 
@@ -21,6 +25,12 @@ function App() {
         <h1 className="text-3xl font-bold text-gray-800 mb-8">
           EUR/USD Converter
         </h1>
+
+        <FxRateDisplay
+          realTimeRate={realTimeRate}
+          overrideRate={overrideRate}
+          effectiveRate={effectiveRate}
+        />
 
         <div className="flex items-end gap-4 mb-4">
           <CurrencyInput
