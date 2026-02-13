@@ -8,6 +8,8 @@ import { useFxRate } from "./hooks/useFxRate";
 import { CurrencyToggle } from "./components/CurrencyToggle";
 import { OverrideControl } from "./components/OverrideControl";
 import { Toast } from "./components/Toast";
+import { HistoryTable } from "./components/HistoryTable";
+import { useConversionHistory } from "./hooks/useConversionHistory";
 
 function App() {
   const [inputAmount, setInputAmount] = useState(0);
@@ -33,6 +35,18 @@ function App() {
   const handleToggle = () => {
     setMode((prev) => (prev === "EUR" ? "USD" : "EUR"));
     setInputAmount(Math.round(convertedAmount * 100) / 100);
+  };
+
+  const { history, addRecord } = useConversionHistory();
+  const handleAddToHistory = () => {
+    addRecord({
+      realTimeFxRate: realTimeRate,
+      overrideValue: overrideRate,
+      initialAmount: inputAmount,
+      initialCurrency: mode,
+      convertedAmount,
+      convertedCurrency: mode === "EUR" ? "USD" : "EUR",
+    });
   };
 
   return (
@@ -68,6 +82,15 @@ function App() {
             currency={mode === "EUR" ? "USD" : "EUR"}
           />
         </div>
+        <button
+          onClick={handleAddToHistory}
+          disabled={isNegative}
+          className={`w-full mt-2 px-6 py-3 rounded-lg transition-colors font-medium ${isNegative ? "bg-gray-300 text-gray-500 cursor-not-allowed" : "bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer"}`}
+        >
+          Save to History
+        </button>
+
+        <HistoryTable history={history} />
       </div>
     </div>
   );
